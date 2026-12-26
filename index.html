@@ -160,7 +160,11 @@
       width: 92px;
       height: 92px;
       margin: 0 auto 18px;
-      object-fit: contain;
+      /* The logo file is used as a stencil so its colour can follow the slides */
+      background-color: #074EFF;
+      -webkit-mask: url("/assets/bkk-logo.svg") center / contain no-repeat;
+      mask: url("/assets/bkk-logo.svg") center / contain no-repeat;
+      transition: background-color 1.5s ease-in-out;
     }
 
     .logo {
@@ -277,6 +281,7 @@
     @media (prefers-reduced-motion: reduce) {
       html,
       body,
+      .brand-mark,
       .instagram,
       .hero-image,
       .image-caption {
@@ -304,7 +309,7 @@
       data-src="bkk-hero-02.webp"
       alt="Four cricket billboards above evening traffic at a road junction"
       data-caption="Nike OOH campaign launch for the ICC Women’s Cricket World Cup, India 2025"
-      data-color="#70C552"
+      data-color="#CD3BAA"
       style="object-position: 56% center"
     >
 
@@ -319,11 +324,7 @@
 
     <header class="branding">
 
-      <img
-        class="brand-mark"
-        src="/assets/bkk-logo.svg"
-        alt=""
-      >
+      <div class="brand-mark" aria-hidden="true"></div>
 
       <h1 class="logo">BKK.photo</h1>
 
@@ -381,6 +382,7 @@
       var slides = document.querySelectorAll('.hero-image');
       var caption = document.querySelector('.image-caption');
       var themeColor = document.querySelector('meta[name="theme-color"]');
+      var logo = document.querySelector('.brand-mark');
       var current = 0;
       var HOLD = 6000;
 
@@ -401,10 +403,11 @@
           img.classList.add('is-active');
           caption.classList.add('is-hidden');
 
-          // Tint the browser bars to match the incoming picture
+          // Tint the logo and browser bars to match the incoming picture
           themeColor.setAttribute('content', img.dataset.color);
           document.documentElement.style.backgroundColor = img.dataset.color;
           document.body.style.backgroundColor = img.dataset.color;
+          logo.style.backgroundColor = img.dataset.color;
           setTimeout(function () {
             caption.textContent = img.dataset.caption;
             caption.classList.remove('is-hidden');
