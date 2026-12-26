@@ -125,6 +125,23 @@
       height: 100%;
       object-fit: cover;
       object-position: center center;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+    }
+
+    .hero-image.is-active {
+      opacity: 1;
+    }
+
+    /* Soft shade behind the branding so it reads over bright skies and buildings */
+    .welcome::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 45%;
+      background: linear-gradient(rgba(8, 7, 17, 0.7), rgba(8, 7, 17, 0.45) 55%, transparent);
+      z-index: 1;
+      pointer-events: none;
     }
 
     .branding {
@@ -181,6 +198,11 @@
       font-weight: 300;
       letter-spacing: 0.12em;
       opacity: 0.8;
+      transition: opacity 0.75s ease;
+    }
+
+    .image-caption.is-hidden {
+      opacity: 0;
     }
 
     .instagram {
@@ -249,7 +271,9 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .instagram {
+      .instagram,
+      .hero-image,
+      .image-caption {
         transition: none;
       }
     }
@@ -262,9 +286,26 @@
   <main class="welcome">
 
     <img
-      class="hero-image"
+      class="hero-image is-active"
       src="bkk-hero.webp"
       alt="A vibrant illuminated installation and crowd at a Bangkok event"
+      data-caption="Baan Bardo, Wonderfruit 2025"
+    >
+
+    <img
+      class="hero-image"
+      data-src="bkk-hero-02.webp"
+      alt="Four cricket billboards above evening traffic at a road junction"
+      data-caption=""
+      style="object-position: 56% center"
+    >
+
+    <img
+      class="hero-image"
+      data-src="bkk-hero-03.webp"
+      alt="A giant athletics billboard beside the elevated railway in Bangkok at dusk"
+      data-caption="Asok, Bangkok"
+      style="object-position: 40% center"
     >
 
     <header class="branding">
@@ -322,6 +363,50 @@
     </a>
 
   </main>
+
+  <script>
+    // Crossfade the hero images. Visitors who ask for reduced motion see the first one only.
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      var slides = document.querySelectorAll('.hero-image');
+      var caption = document.querySelector('.image-caption');
+      var current = 0;
+      var HOLD = 6000;
+
+      function load(img) {
+        if (img.dataset.src) {
+          img.src = img.dataset.src;
+          delete img.dataset.src;
+        }
+        return img.decode();
+      }
+
+      function next() {
+        var index = (current + 1) % slides.length;
+        var img = slides[index];
+
+        load(img).then(function () {
+          slides[current].classList.remove('is-active');
+          img.classList.add('is-active');
+          caption.classList.add('is-hidden');
+          setTimeout(function () {
+            caption.textContent = img.dataset.caption;
+            caption.classList.remove('is-hidden');
+          }, 750);
+          current = index;
+          setTimeout(next, HOLD);
+        }, function () {
+          current = index;
+          setTimeout(next, 0 + HOLD);
+        });
+      }
+
+      window.addEventListener('load', function () {
+        setTimeout(next, HOLD);
+      });
+    })();
+  </script>
 
 </body>
 </html>
