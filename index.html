@@ -100,6 +100,7 @@
       width: 100%;
       min-height: 100%;
       background: #074EFF;
+      transition: background-color 1.5s ease-in-out;
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     }
 
@@ -274,6 +275,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      html,
+      body,
       .instagram,
       .hero-image,
       .image-caption {
@@ -293,6 +296,7 @@
       src="bkk-hero.webp"
       alt="A vibrant illuminated installation and crowd at a Bangkok event"
       data-caption="Baan Bardo, Wonderfruit 2025"
+      data-color="#074EFF"
     >
 
     <img
@@ -300,6 +304,7 @@
       data-src="bkk-hero-02.webp"
       alt="Four cricket billboards above evening traffic at a road junction"
       data-caption="Nike OOH campaign launch for the ICC Women’s Cricket World Cup, India 2025"
+      data-color="#70C552"
       style="object-position: 56% center"
     >
 
@@ -308,6 +313,7 @@
       data-src="bkk-hero-03.webp"
       alt="A giant athletics billboard beside the elevated railway in Bangkok at dusk"
       data-caption="Nike OOH ‘Just Do It’ APAC campaign launch, Asok, Bangkok, 2025"
+      data-color="#3CBAD6"
       style="object-position: 40% center"
     >
 
@@ -374,6 +380,7 @@
 
       var slides = document.querySelectorAll('.hero-image');
       var caption = document.querySelector('.image-caption');
+      var themeColor = document.querySelector('meta[name="theme-color"]');
       var current = 0;
       var HOLD = 6000;
 
@@ -393,6 +400,11 @@
           slides[current].classList.remove('is-active');
           img.classList.add('is-active');
           caption.classList.add('is-hidden');
+
+          // Tint the browser bars to match the incoming picture
+          themeColor.setAttribute('content', img.dataset.color);
+          document.documentElement.style.backgroundColor = img.dataset.color;
+          document.body.style.backgroundColor = img.dataset.color;
           setTimeout(function () {
             caption.textContent = img.dataset.caption;
             caption.classList.remove('is-hidden');
