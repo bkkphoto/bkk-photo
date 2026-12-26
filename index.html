@@ -145,6 +145,17 @@
       pointer-events: none;
     }
 
+    /* And behind the caption and Instagram link, over bright foregrounds */
+    .welcome::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 18%;
+      background: linear-gradient(transparent, rgba(8, 7, 17, 0.75));
+      z-index: 1;
+      pointer-events: none;
+    }
+
     .branding {
       position: absolute;
       top: 5%;
