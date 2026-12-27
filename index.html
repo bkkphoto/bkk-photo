@@ -33,9 +33,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 
   <!-- Basic SEO -->
-  <title>BKK.photo | Bangkok Photographer – Commercial & Editorial</title>
-  <meta name="description" content="Bangkok Photographer specialising in commercial, editorial, event and people photography. Based in Bangkok, Thailand, working across Asia and worldwide.">
-  <meta name="author" content="BKK.photo">
+  <title>bkk.photo | Bangkok Photographer – Commercial & Editorial</title>
+  <meta name="description" content="Photographer specialising in commercial, editorial and event photography. Based out of Bangkok, working across South East Asia and beyond.">
+  <meta name="author" content="bkk.photo">
   <meta name="robots" content="index, follow">
   <meta name="business-profile-verification" content="Pf6W8UvnyFrMwBKQC0P-f0N0bnsd_Zd3_c7Vje1ir0A">
 
@@ -44,29 +44,29 @@
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="BKK.photo">
-  <meta property="og:title" content="BKK.photo | Bangkok Photographer">
-  <meta property="og:description" content="Photography. People. Places. Commercial, editorial and event photography from Bangkok, Thailand.">
+  <meta property="og:site_name" content="bkk.photo">
+  <meta property="og:title" content="bkk.photo | Bangkok Photographer">
+  <meta property="og:description" content="Events. People. Places. Commercial, editorial and event photography from Bangkok, Thailand.">
   <meta property="og:url" content="https://bkk.photo/">
   <meta property="og:image" content="https://bkk.photo/bkk-hero.webp">
-  <meta property="og:image:alt" content="BKK.photo – Bangkok Photographer">
+  <meta property="og:image:alt" content="bkk.photo – Bangkok Photographer">
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="BKK.photo | Bangkok Photographer">
-  <meta name="twitter:description" content="Photography. People. Places. Bangkok, Thailand.">
+  <meta name="twitter:title" content="bkk.photo | Bangkok Photographer">
+  <meta name="twitter:description" content="Events. People. Places. Bangkok, Thailand.">
   <meta name="twitter:image" content="https://bkk.photo/bkk-hero.webp">
 
-  <!-- Structured Data: BKK.photo -->
+  <!-- Structured Data: bkk.photo -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": "https://bkk.photo/#organization",
-    "name": "BKK.photo",
+    "name": "bkk.photo",
     "alternateName": "Bangkok Photographer",
     "url": "https://bkk.photo/",
-    "description": "BKK.photo is a photography business based in Bangkok, Thailand, specialising in commercial, editorial, event, corporate and people photography.",
+    "description": "bkk.photo is a photography business based in Bangkok, Thailand, specialising in commercial, editorial, event, corporate and people photography.",
     "image": "https://bkk.photo/bkk-hero.webp",
     "areaServed": [
       {
@@ -261,10 +261,8 @@
 
     /* Cookie banner and privacy note */
     .privacy-link {
-      position: absolute; right: 245px; bottom: 30px; z-index: 2;
-      background: none; border: 0; cursor: pointer; color: #f5f4f2;
-      font: 300 10px/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif;
-      letter-spacing: 0.16em; opacity: 0.8;
+      display: block; margin: 14px auto 0; background: none; border: 0; cursor: pointer;
+      color: inherit; font: inherit; font-size: 11px; letter-spacing: 0.16em; text-decoration: underline; opacity: 0.8;
     }
     .consent {
       position: absolute; left: 50%; transform: translateX(-50%); bottom: 72px; z-index: 3;
@@ -351,12 +349,6 @@
         font-size: 9px;
       }
 
-      .privacy-link {
-        right: 20px;
-        bottom: 70px;
-        font-size: 9px;
-      }
-
       .consent {
         bottom: 96px;
       }
@@ -378,6 +370,38 @@
         transition: none;
       }
     }
+
+    /* Colour strips at the top and bottom edges */
+    .edge { position: fixed; left: 0; width: 100%; height: 6px; z-index: 4; background-color: #074EFF; transition: background-color 1.5s ease-in-out; }
+    .edge-top { top: 0; }
+    .edge-bottom { bottom: 0; }
+
+    /* Type sizes and footer layout */
+    .contact-link { display: inline-flex; align-items: center; gap: 8px; }
+    .contact-link svg { flex-shrink: 0; }
+    .logo { font-size: 21px; }
+    .tagline { font-size: 13px; }
+    .seo-description { max-width: 560px; font-size: 13.5px; opacity: 0.85; }
+    .image-caption { font-size: 12.5px; max-width: calc(100% - 240px); }
+    .instagram { font-size: 12.5px; }
+    .contact-link { left: 38px; right: auto; bottom: 80px; font-size: 12.5px; }
+    .image-caption { left: 38px; bottom: 30px; }
+    .contact-dialog label { font-size: 12px; }
+    .contact-dialog h2 { font-size: 17px; }
+    .send { font-size: 13px; }
+    .status { font-size: 13px; }
+    .consent { font-size: 13.5px; }
+    .privacy-dialog p { font-size: 13px; }
+
+    @media (max-width: 600px) {
+      .logo { font-size: 19px; }
+      .tagline { font-size: 12px; }
+      .seo-description { max-width: 330px; font-size: 12px; }
+      .image-caption { left: 20px; font-size: 11px; max-width: calc(100% - 40px); bottom: 22px; text-wrap: balance; }
+      .instagram { font-size: 11px; bottom: 76px; }
+      .contact-link { left: 20px; bottom: 76px; font-size: 11px; padding: 0; }
+      .consent { bottom: 128px; }
+    }
   </style>
 
 </head>
@@ -389,7 +413,7 @@
     <img
       class="hero-image is-active"
       src="bkk-hero.webp"
-      alt="A vibrant illuminated installation and crowd at a Bangkok event"
+      alt="A crowd at the Baan Bardo installation, Wonderfruit festival, Thailand"
       data-caption="Baan Bardo, Wonderfruit 2025"
       data-color="#074EFF"
     >
@@ -407,7 +431,7 @@
       class="hero-image"
       data-src="bkk-hero-04.webp"
       alt="A low-rise residence around a tree-filled courtyard under an orange and blue evening sky"
-      data-caption="Mori Haus, T77 Community, a Sansiri development, Bangkok"
+      data-caption="Mori Haus T77 — a Sansiri Development, Bangkok"
       data-color="#F28C00"
     >
 
@@ -415,7 +439,7 @@
       class="hero-image"
       data-src="bkk-hero-03.webp"
       alt="A giant athletics billboard beside the elevated railway in Bangkok at dusk"
-      data-caption="Nike OOH ‘Just Do It’ APAC campaign launch, Asok, Bangkok, 2025"
+      data-caption="Nike OOH ‘Just Do It’ APAC campaign launch, Bangkok 2025"
       data-color="#3CBAD6"
       style="object-position: 40% center"
     >
@@ -424,19 +448,20 @@
 
       <div class="brand-mark" aria-hidden="true"></div>
 
-      <h1 class="logo">BKK.photo</h1>
+      <h1 class="logo">bkk.photo</h1>
 
       <p class="tagline">
-        Photography. People. Places.
+        Events. People. Places.
       </p>
 
       <p class="seo-description">
-        Bangkok Photographer specialising in commercial,
-        editorial and event photography. Based in Bangkok,
-        Thailand, working across Asia and worldwide.
+        Photographer specialising in commercial, editorial and event photography. Based out of Bangkok, working across South East Asia and beyond.
       </p>
 
     </header>
+
+    <div class="edge edge-top" aria-hidden="true"></div>
+    <div class="edge edge-bottom" aria-hidden="true"></div>
 
     <p class="image-caption">
       Baan Bardo, Wonderfruit 2025
@@ -447,7 +472,7 @@
       href="https://www.instagram.com/bangkokphotographer/"
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Visit BKK.photo on Instagram"
+      aria-label="Visit bkk.photo on Instagram"
     >
 
       <svg
@@ -470,8 +495,13 @@
 
     </a>
 
-    <button class="contact-link" type="button">CONTACT</button>
-    <button class="privacy-link" type="button">PRIVACY</button>
+    <button class="contact-link" type="button">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="3"/>
+        <path d="M3.5 7.5 12 13l8.5-5.5"/>
+      </svg>
+      CONTACT
+    </button>
 
     <div class="consent" role="region" aria-label="Cookie choice" hidden>
       We use cookies to understand how our site is used and to measure our advertising.
@@ -493,6 +523,7 @@
         <div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
         <div class="check"></div>
         <button class="send" type="submit">SEND</button>
+        <button class="privacy-link" type="button">PRIVACY</button>
         <p class="status" role="status"></p>
       </form>
     </dialog>
@@ -501,7 +532,7 @@
     <dialog class="contact-dialog privacy-dialog" aria-labelledby="privacy-title">
       <button class="close" type="button" aria-label="Close">×</button>
       <h2 id="privacy-title">PRIVACY</h2>
-      <p><strong>Who we are.</strong> BKK.photo is responsible for your personal data. To contact us, use the contact form on this site.</p>
+      <p><strong>Who we are.</strong> bkk.photo is responsible for your personal data. To contact us, use the contact form on this site.</p>
       <p><strong>What we collect.</strong> From the contact form: your name, email address and message. To protect the site: technical data such as your IP address and browser details. If you accept cookies: how you use the site and whether you arrived from our advertising.</p>
       <p><strong>Why.</strong> To answer your enquiry and take steps you ask for before any booking; to keep the site secure and block spam (our legitimate interests); and, only with your consent, to measure visits and advertising.</p>
       <p><strong>Cookies.</strong> Analytics and advertising cookies (Google Analytics and Meta Pixel) load only if you press Accept. Your choice is saved in your browser, and you can change it here at any time.</p>
@@ -649,6 +680,7 @@
           document.documentElement.style.backgroundColor = img.dataset.color;
           document.body.style.backgroundColor = img.dataset.color;
           logo.style.backgroundColor = img.dataset.color;
+          document.querySelectorAll('.edge').forEach(function (edge) { edge.style.backgroundColor = img.dataset.color; });
           setTimeout(function () {
             caption.textContent = img.dataset.caption;
             caption.classList.remove('is-hidden');
