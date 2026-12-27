@@ -7,12 +7,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#074EFF">
 
-  <!-- Google Tag Manager -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NZXGSWB"></script>
+  <!-- Google Tag Manager: loads only after the visitor accepts cookies -->
   <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
+    window.bkkConsent = function () {
+      try { return localStorage.getItem('bkk-consent'); } catch (e) { return null; }
+    };
+    window.bkkLoadTags = function () {
+      if (window.bkkTagsLoaded) return;
+      window.bkkTagsLoaded = true;
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer','GTM-NZXGSWB');
+    };
+    if (window.bkkConsent() === 'yes') window.bkkLoadTags();
   </script>
   <!-- End Google Tag Manager -->
 
@@ -249,6 +259,30 @@
     }
 
 
+    /* Cookie banner and privacy note */
+    .privacy-link {
+      position: absolute; right: 245px; bottom: 30px; z-index: 2;
+      background: none; border: 0; cursor: pointer; color: #f5f4f2;
+      font: 300 10px/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif;
+      letter-spacing: 0.16em; opacity: 0.8;
+    }
+    .consent {
+      position: absolute; left: 50%; transform: translateX(-50%); bottom: 72px; z-index: 3;
+      width: min(520px, calc(100% - 32px)); padding: 16px 18px;
+      background: rgba(8, 7, 17, 0.92); color: #f5f4f2;
+      font: 300 12px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: center;
+    }
+    .consent[hidden] { display: none; }
+    .consent-buttons { display: flex; gap: 10px; margin-top: 12px; }
+    .consent-buttons button {
+      flex: 1; padding: 10px; background: none; color: #f5f4f2; cursor: pointer;
+      border: 1px solid rgba(245, 244, 242, 0.6); font: inherit; font-size: 11px; letter-spacing: 0.2em;
+    }
+    .consent .more { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+    .contact-dialog.privacy-dialog { width: min(560px, calc(100% - 32px)); max-height: 85vh; overflow-y: auto; }
+    .privacy-dialog p { font-size: 12px; line-height: 1.7; margin-bottom: 12px; letter-spacing: 0.03em; }
+    .privacy-dialog strong { font-weight: 500; }
+
     /* Contact link and form */
     .contact-link {
       position: absolute; right: 160px; bottom: 30px; z-index: 2;
@@ -315,6 +349,16 @@
         right: 20px;
         bottom: 46px;
         font-size: 9px;
+      }
+
+      .privacy-link {
+        right: 20px;
+        bottom: 70px;
+        font-size: 9px;
+      }
+
+      .consent {
+        bottom: 96px;
       }
 
       .instagram {
@@ -427,6 +471,17 @@
     </a>
 
     <button class="contact-link" type="button">CONTACT</button>
+    <button class="privacy-link" type="button">PRIVACY</button>
+
+    <div class="consent" role="region" aria-label="Cookie choice" hidden>
+      We use cookies to understand how our site is used and to measure our advertising.
+      <button class="more" type="button">Read more</button>
+      <div class="consent-buttons">
+        <button type="button" data-consent="no">DECLINE</button>
+        <button type="button" data-consent="yes">ACCEPT</button>
+      </div>
+    </div>
+
 
     <dialog class="contact-dialog" aria-labelledby="contact-title">
       <form class="contact-form">
@@ -440,6 +495,24 @@
         <button class="send" type="submit">SEND</button>
         <p class="status" role="status"></p>
       </form>
+    </dialog>
+
+
+    <dialog class="contact-dialog privacy-dialog" aria-labelledby="privacy-title">
+      <button class="close" type="button" aria-label="Close">×</button>
+      <h2 id="privacy-title">PRIVACY</h2>
+      <p><strong>Who we are.</strong> BKK.photo is responsible for your personal data. To contact us, use the contact form on this site.</p>
+      <p><strong>What we collect.</strong> From the contact form: your name, email address and message. To protect the site: technical data such as your IP address and browser details. If you accept cookies: how you use the site and whether you arrived from our advertising.</p>
+      <p><strong>Why.</strong> To answer your enquiry and take steps you ask for before any booking; to keep the site secure and block spam (our legitimate interests); and, only with your consent, to measure visits and advertising.</p>
+      <p><strong>Cookies.</strong> Analytics and advertising cookies (Google Analytics and Meta Pixel) load only if you press Accept. Your choice is saved in your browser, and you can change it here at any time.</p>
+      <p><strong>Who receives it.</strong> Cloudflare (hosting, spam check and email delivery), our email providers, and, if you accept cookies, Google and Meta. Your data may be processed in other countries. We do not sell it.</p>
+      <p><strong>How long we keep it.</strong> Enquiries are kept for up to two years after our last contact, or longer if needed for a booking, accounts or legal reasons.</p>
+      <p><strong>Your rights.</strong> Depending on where you live, you may ask to access, copy, correct, delete or restrict your data, object to its use, or withdraw consent. Send your request through the contact form. You may also complain to your local data protection authority.</p>
+      <p>Last updated: 27 December 2026.</p>
+      <div class="consent-buttons">
+        <button type="button" data-consent="no">DECLINE</button>
+        <button type="button" data-consent="yes">ACCEPT</button>
+      </div>
     </dialog>
 
   </main>
@@ -493,7 +566,11 @@
         status.textContent = 'Sending…';
         fetch('/api/contact', { method: 'POST', body: data })
           .then(function (response) {
-            if (response.ok) { form.reset(); status.textContent = 'Thank you, your message has been sent.'; return; }
+            if (response.ok) {
+              form.reset(); status.textContent = 'Thank you, your message has been sent.';
+              if (window.bkkConsent() === 'yes') window.dataLayer.push({ event: 'contact_form_sent' });
+              return;
+            }
             status.textContent = response.status === 400 ? 'Please check your name, email and message.'
               : response.status === 429 ? 'Too many tries. Please wait a minute.'
               : 'Sorry, that did not send. Please try again.';
@@ -504,6 +581,37 @@
             if (window.turnstile && widget !== undefined) window.turnstile.reset(widget);
           });
       });
+    })();
+  </script>
+
+  <script>
+    // Cookie choice
+    (function () {
+      var banner = document.querySelector('.consent');
+      var note = document.querySelector('.privacy-dialog');
+      function open() { note.showModal(); }
+      document.querySelector('.privacy-link').addEventListener('click', open);
+      banner.querySelector('.more').addEventListener('click', open);
+      note.querySelector('.close').addEventListener('click', function () { note.close(); });
+      document.querySelectorAll('[data-consent]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var choice = button.dataset.consent;
+          try { localStorage.setItem('bkk-consent', choice); } catch (e) {}
+          banner.hidden = true;
+          if (note.open) note.close();
+          if (choice === 'yes') { window.bkkLoadTags(); return; }
+          // Declined after accepting: remove the tracking cookies and reload without the tags
+          document.cookie.split(';').forEach(function (c) {
+            var name = c.split('=')[0].trim();
+            if (!/^(_ga|_gid|_gcl|_fbp|_fbc)/.test(name)) return;
+            ['', '; domain=.bkk.photo'].forEach(function (d) {
+              document.cookie = name + '=; Max-Age=0; path=/' + d;
+            });
+          });
+          if (window.bkkTagsLoaded) location.reload();
+        });
+      });
+      if (!window.bkkConsent()) banner.hidden = false;
     })();
   </script>
 
