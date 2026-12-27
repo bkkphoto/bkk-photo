@@ -248,6 +248,35 @@
       opacity: 1;
     }
 
+
+    /* Contact link and form */
+    .contact-link {
+      position: absolute; right: 160px; bottom: 30px; z-index: 2;
+      background: none; border: 0; cursor: pointer; color: #f5f4f2;
+      font: 300 10px/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif;
+      letter-spacing: 0.16em; opacity: 0.8;
+    }
+    .contact-dialog {
+      margin: auto; width: min(380px, calc(100% - 40px)); padding: 28px;
+      border: 0; border-top: 3px solid var(--accent, #074EFF);
+      background: rgba(8, 7, 17, 0.92); color: #f5f4f2;
+      font-weight: 300; letter-spacing: 0.08em;
+    }
+    .contact-dialog::backdrop { background: rgba(8, 7, 17, 0.45); }
+    .contact-dialog h2 { font-size: 15px; font-weight: 300; letter-spacing: 0.18em; margin-bottom: 20px; }
+    .contact-dialog label { display: block; font-size: 10px; margin-bottom: 16px; }
+    .contact-dialog input, .contact-dialog textarea {
+      display: block; width: 100%; margin-top: 6px; padding: 8px 0; background: none;
+      border: 0; border-bottom: 1px solid rgba(245, 244, 242, 0.35);
+      color: inherit; font: inherit; font-size: 16px; resize: none;
+    }
+    .check { min-height: 65px; margin-bottom: 18px; }
+    .trap { position: absolute; left: -9999px; }
+    .send:disabled { opacity: 0.5; }
+    .status { min-height: 1.3em; margin-top: 12px; font-size: 11px; text-align: center; }
+    .send { width: 100%; padding: 13px; border: 0; background: var(--accent, #074EFF); color: #fff; font: inherit; font-size: 11px; letter-spacing: 0.2em; }
+    .close { position: absolute; top: 14px; right: 16px; background: none; border: 0; color: inherit; font-size: 18px; cursor: pointer; }
+
     @media (max-width: 600px) {
       .branding {
         top: 4%;
@@ -279,6 +308,12 @@
         left: 20px;
         bottom: 22px;
         max-width: calc(100% - 160px);
+        font-size: 9px;
+      }
+
+      .contact-link {
+        right: 20px;
+        bottom: 46px;
         font-size: 9px;
       }
 
@@ -391,7 +426,86 @@
 
     </a>
 
+    <button class="contact-link" type="button">CONTACT</button>
+
+    <dialog class="contact-dialog" aria-labelledby="contact-title">
+      <form class="contact-form">
+        <button class="close" type="button" aria-label="Close">×</button>
+        <h2 id="contact-title">CONTACT</h2>
+        <label>NAME<input name="name" autocomplete="name" maxlength="100" required></label>
+        <label>EMAIL<input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+        <label>MESSAGE<textarea name="message" rows="3" maxlength="5000" required></textarea></label>
+        <div class="trap" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="check"></div>
+        <button class="send" type="submit">SEND</button>
+        <p class="status" role="status"></p>
+      </form>
+    </dialog>
+
   </main>
+
+  <script>
+    (function () {
+      // Public Turnstile site key (safe to publish). The secret key stays in the Worker.
+      var SITE_KEY = '0x4AAAAAAHDh-ScwKIP5QSb1';
+      var dialog = document.querySelector('.contact-dialog');
+      var form = dialog.querySelector('form');
+      var check = form.querySelector('.check');
+      var send = form.querySelector('.send');
+      var status = form.querySelector('.status');
+      var widget, loading;
+
+      function showCheck() {
+        if (widget !== undefined || !window.turnstile) return;
+        widget = window.turnstile.render(check, { sitekey: SITE_KEY, theme: 'dark', size: 'flexible' });
+      }
+
+      function loadCheck() {
+        if (!SITE_KEY) { send.disabled = true; status.textContent = 'The form is not switched on yet.'; return; }
+        if (loading) return showCheck();
+        loading = document.createElement('script');
+        loading.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        loading.onload = showCheck;
+        loading.onerror = function () {
+          loading.remove(); loading = null;
+          status.textContent = 'The spam check did not load. Please try again.';
+        };
+        document.head.appendChild(loading);
+      }
+
+      document.querySelector('.contact-link').addEventListener('click', function () {
+        dialog.style.setProperty('--accent', document.querySelector('meta[name="theme-color"]').content);
+        status.textContent = '';
+        dialog.showModal();
+        loadCheck();
+      });
+
+      dialog.querySelector('.close').addEventListener('click', function () { dialog.close(); });
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var data = new FormData(form);
+        if (!data.get('cf-turnstile-response')) {
+          status.textContent = 'Please wait for the spam check to finish.';
+          return;
+        }
+        send.disabled = true;
+        status.textContent = 'Sending…';
+        fetch('/api/contact', { method: 'POST', body: data })
+          .then(function (response) {
+            if (response.ok) { form.reset(); status.textContent = 'Thank you, your message has been sent.'; return; }
+            status.textContent = response.status === 400 ? 'Please check your name, email and message.'
+              : response.status === 429 ? 'Too many tries. Please wait a minute.'
+              : 'Sorry, that did not send. Please try again.';
+          })
+          .catch(function () { status.textContent = 'Sorry, that did not send. Please try again.'; })
+          .then(function () {
+            send.disabled = false;
+            if (window.turnstile && widget !== undefined) window.turnstile.reset(widget);
+          });
+      });
+    })();
+  </script>
 
   <script>
     // Crossfade the hero images. Visitors who ask for reduced motion see the first one only.
