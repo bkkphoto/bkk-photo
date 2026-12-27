@@ -372,9 +372,13 @@
     }
 
     /* Colour strips at the top and bottom edges */
-    .edge { position: fixed; left: 0; width: 100%; height: 6px; z-index: 4; background-color: #074EFF; transition: background-color 1.5s ease-in-out; }
+    .edge { display: none; position: fixed; left: 0; width: 100%; height: 6px; z-index: 4; background-color: #074EFF; transition: background-color 1.5s ease-in-out; }
     .edge-top { top: 0; }
     .edge-bottom { bottom: 0; }
+    /* Desktop only: on phones, Safari takes its bar colour from these strips and then stops following the slides */
+    @media (min-width: 601px) and (hover: hover) and (pointer: fine) {
+      .edge { display: block; }
+    }
 
     /* Type sizes and footer layout */
     .contact-link { display: inline-flex; align-items: center; gap: 8px; }
