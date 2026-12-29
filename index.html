@@ -406,6 +406,25 @@
       .contact-link { left: 20px; bottom: 76px; font-size: 11px; padding: 0; }
       .consent { bottom: 128px; }
     }
+
+    /* Slide controls: dots at the bottom, arrows at the sides */
+    .dots { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 2; display: flex; }
+    .dots button, .arrow { border: 0; background: none; padding: 0; color: #f5f4f2; cursor: pointer; }
+    .dots button { width: 22px; height: 24px; display: grid; place-items: center; }
+    .dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.4; transition: opacity 0.3s ease, transform 0.3s ease; }
+    .dots button[aria-current="true"]::before { opacity: 1; transform: scale(1.25); }
+    .dots button:hover::before { opacity: 1; }
+    .arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 52px; height: 72px; display: grid; place-items: center; opacity: 0.75; transition: opacity 0.3s ease; filter: drop-shadow(0 0 4px rgba(8, 7, 17, 0.8)); }
+    .arrow:hover, .arrow:focus-visible { opacity: 1; }
+    .arrow-prev { left: 10px; }
+    .arrow-next { right: 10px; }
+    .consent { bottom: 120px; }
+    /* Phones: swipe instead of arrows, so nothing covers the picture */
+    @media (max-width: 600px) {
+      .arrow { display: none; }
+      .dots { bottom: 71px; }
+      .consent { bottom: 128px; }
+    }
   </style>
 
 </head>
@@ -507,6 +526,10 @@
       </svg>
       CONTACT
     </button>
+
+    <button class="arrow arrow-prev" type="button" aria-label="Previous image"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="arrow arrow-next" type="button" aria-label="Next image"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="dots" role="group" aria-label="Choose image"></div>
 
     <div class="consent" role="region" aria-label="Cookie choice" hidden>
       We use cookies to understand how our site is used and to measure our advertising.
@@ -652,16 +675,19 @@
   </script>
 
   <script>
-    // Crossfade the hero images. Visitors who ask for reduced motion see the first one only.
+    // Crossfade the hero images, with dots, arrows, keys and swipe to move between them.
+    // Visitors who ask for reduced motion get no automatic rotation.
     (function () {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
+      var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var slides = document.querySelectorAll('.hero-image');
       var caption = document.querySelector('.image-caption');
       var themeColor = document.querySelector('meta[name="theme-color"]');
       var logo = document.querySelector('.brand-mark');
+      var dots = document.querySelector('.dots');
       var current = 0;
+      var wanted = 0;
       var HOLD = 6000;
+      var timer, captionTimer;
 
       function load(img) {
         if (img.dataset.src) {
@@ -671,13 +697,29 @@
         return img.decode();
       }
 
-      function next() {
-        var index = (current + 1) % slides.length;
+      function schedule() {
+        clearTimeout(timer);
+        if (!still) timer = setTimeout(function () { show(current + 1); }, HOLD);
+      }
+
+      function mark(index) {
+        Array.prototype.forEach.call(dots.children, function (dot, i) {
+          dot.setAttribute('aria-current', i === index ? 'true' : 'false');
+        });
+      }
+
+      function show(target) {
+        var index = (target + slides.length) % slides.length;
         var img = slides[index];
+        wanted = index;
+        clearTimeout(timer);
 
         load(img).then(function () {
+          if (wanted !== index) return; // a later click has taken over
           slides[current].classList.remove('is-active');
           img.classList.add('is-active');
+          current = index;
+          mark(index);
           caption.classList.add('is-hidden');
 
           // Tint the logo and browser bars to match the incoming picture
@@ -686,21 +728,52 @@
           document.body.style.backgroundColor = img.dataset.color;
           logo.style.backgroundColor = img.dataset.color;
           document.querySelectorAll('.edge').forEach(function (edge) { edge.style.backgroundColor = img.dataset.color; });
-          setTimeout(function () {
+          clearTimeout(captionTimer);
+          captionTimer = setTimeout(function () {
             caption.textContent = img.dataset.caption;
             caption.classList.remove('is-hidden');
-          }, 750);
-          current = index;
-          setTimeout(next, HOLD);
+          }, still ? 0 : 750);
+          schedule();
         }, function () {
+          if (wanted !== index) return;
           current = index;
-          setTimeout(next, 0 + HOLD);
+          schedule();
         });
       }
 
-      window.addEventListener('load', function () {
-        setTimeout(next, HOLD);
+      Array.prototype.forEach.call(slides, function (slide, i) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', 'Show image ' + (i + 1) + ' of ' + slides.length);
+        dot.addEventListener('click', function () { show(i); });
+        dots.appendChild(dot);
       });
+      mark(0);
+
+      document.querySelector('.arrow-prev').addEventListener('click', function () { show(wanted - 1); });
+      document.querySelector('.arrow-next').addEventListener('click', function () { show(wanted + 1); });
+
+      document.addEventListener('keydown', function (event) {
+        if (document.querySelector('dialog[open]')) return;
+        if (event.key === 'ArrowLeft') show(wanted - 1);
+        if (event.key === 'ArrowRight') show(wanted + 1);
+      });
+
+      var startX = null, startY = 0;
+      var main = document.querySelector('.welcome');
+      main.addEventListener('touchstart', function (event) {
+        startX = event.touches.length === 1 && !event.target.closest('button, a, dialog, .consent') ? event.touches[0].clientX : null;
+        if (startX !== null) startY = event.touches[0].clientY;
+      }, { passive: true });
+      main.addEventListener('touchend', function (event) {
+        if (startX === null) return;
+        var dx = event.changedTouches[0].clientX - startX;
+        var dy = event.changedTouches[0].clientY - startY;
+        startX = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(wanted + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      window.addEventListener('load', schedule);
     })();
   </script>
 
